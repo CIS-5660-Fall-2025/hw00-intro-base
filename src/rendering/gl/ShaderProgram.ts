@@ -30,6 +30,15 @@ class ShaderProgram {
   unifViewProj: WebGLUniformLocation;
   unifColor: WebGLUniformLocation;
 
+  //uniform for noise
+  unifTime: WebGLUniformLocation;
+  unifNoiseScale: WebGLUniformLocation;
+  unifNoiseIntensity: WebGLUniformLocation;
+
+  //uniform for vertex animation
+  unifWaveAmplitude: WebGLUniformLocation;
+  unifWaveFrequency: WebGLUniformLocation;
+
   constructor(shaders: Array<Shader>) {
     this.prog = gl.createProgram();
 
@@ -48,6 +57,12 @@ class ShaderProgram {
     this.unifModelInvTr = gl.getUniformLocation(this.prog, "u_ModelInvTr");
     this.unifViewProj   = gl.getUniformLocation(this.prog, "u_ViewProj");
     this.unifColor      = gl.getUniformLocation(this.prog, "u_Color");
+
+    this.unifTime = gl.getUniformLocation(this.prog, "u_Time");
+    this.unifNoiseScale = gl.getUniformLocation(this.prog, "u_NoiseScale");
+    this.unifNoiseIntensity = gl.getUniformLocation(this.prog, "u_NoiseIntensity");
+    this.unifWaveAmplitude = gl.getUniformLocation(this.prog, "u_WaveAmplitude");
+    this.unifWaveFrequency = gl.getUniformLocation(this.prog, "u_WaveFrequency");
   }
 
   use() {
@@ -82,6 +97,47 @@ class ShaderProgram {
     this.use();
     if (this.unifColor !== -1) {
       gl.uniform4fv(this.unifColor, color);
+    }
+  }
+
+
+  setTime(time: number) {
+    this.use();
+    if (this.unifTime !== -1) {
+      gl.uniform1f(this.unifTime, time);
+    }
+  }
+
+  setNoiseTime(time: number) {
+    
+    this.setTime(time);
+  }
+  
+  setNoiseScale(scale: number) {
+    this.use();
+    if (this.unifNoiseScale !== -1) {
+      gl.uniform1f(this.unifNoiseScale, scale);
+    }
+  }
+  
+  setNoiseIntensity(intensity: number) {
+    this.use();
+    if (this.unifNoiseIntensity !== -1) {
+      gl.uniform1f(this.unifNoiseIntensity, intensity);
+    }
+  }
+
+  setWaveAmplitude(amplitude: number) {
+    this.use();
+    if (this.unifWaveAmplitude !== -1) {
+      gl.uniform1f(this.unifWaveAmplitude, amplitude);
+    }
+  }
+  
+  setWaveFrequency(frequency: number) {
+    this.use();
+    if (this.unifWaveFrequency !== -1) {
+      gl.uniform1f(this.unifWaveFrequency, frequency);
     }
   }
 

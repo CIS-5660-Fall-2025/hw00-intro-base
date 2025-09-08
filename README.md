@@ -1,3 +1,17 @@
+# Cube Wave PCG Shader (WebGL + TypeScript)
+
+Interactive WebGL demo that deforms a mesh with animated trigonometric waves. A custom vertex shader performs **radial, watertight displacement** with pulse, while the fragment shader adds **Lambert lighting + ambient** and an animated **Worley-noise** tint. Deployed automatically to **GitHub Pages** [live demo](https://lanbiubiu1.github.io/hw00-intro-base/).
+
+- **Procedural look:** Fragment shader mixes base color with animated Worley noise, “veiny” surface.
+
+- **Simple pipeline:** GLSL ES 3.00 vertex/fragment pair; lighting uses normalized vectors with a small ambient lift.
+
+- **Live controls (dat.GUI):** Color change, Wave amplitude/frequency, animation speed, etc.
+
+visual gif：
+![](./src/cube_breath.gif)
+
+
 # HW 0: Intro to Javascript and WebGL
 
 <p align="center">
