@@ -9,12 +9,9 @@ import Camera from './Camera';
 import {setGL} from './globals';
 import ShaderProgram, {Shader} from './rendering/gl/ShaderProgram';
 
-// Define an object with application parameters and button callbacks
-// This will be referred to by dat.GUI's functions that add GUI elements.
-const controls = {
-  tesselations: 5,
-  'Load Scene': loadScene, // A function pointer, essentially
-};
+import { controls } from './controls';
+
+controls['Load Scene'] = loadScene;
 
 let icosphere: Icosphere;
 let square: Square;
@@ -43,6 +40,12 @@ function main() {
   const gui = new DAT.GUI();
   gui.add(controls, 'tesselations', 0, 8).step(1);
   gui.add(controls, 'Load Scene');
+  
+  const colorFolder = gui.addFolder('Color');
+  colorFolder.add(controls.color, 0, 0, 1).name('Red').step(0.01);
+  colorFolder.add(controls.color, 1, 0, 1).name('Green').step(0.01);
+  colorFolder.add(controls.color, 2, 0, 1).name('Blue').step(0.01);
+  colorFolder.open();
 
   // get canvas and webgl context
   const canvas = <HTMLCanvasElement> document.getElementById('canvas');
