@@ -6,8 +6,9 @@
 - Created a smooth animation using trig functions wooden planks move up and down together in a wave pattern.
 - Built a custom cube that generates seperate vertices for each plank with appropriate inner faces and gaps.
 - Link here: https://yashsamtani.github.io/hw00-intro-base-ys/
+- Picture below but looks a bit odd when not in motion
 
-- <img width="520" height="568" alt="image" src="https://github.com/user-attachments/assets/d92adea1-3042-4664-94ff-9d4ce3332c8b" />
+<img width="520" height="568" alt="image" src="https://github.com/user-attachments/assets/d92adea1-3042-4664-94ff-9d4ce3332c8b" />
 
 
 <p align="center">
