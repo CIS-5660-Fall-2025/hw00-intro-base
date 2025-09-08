@@ -1,6 +1,8 @@
 import {vec3} from 'gl-matrix';
+import { vec4 } from 'gl-matrix';
 const Stats = require('stats-js');
 import * as DAT from 'dat.gui';
+import Cube from './geometry/Cube';
 import Icosphere from './geometry/Icosphere';
 import Square from './geometry/Square';
 import OpenGLRenderer from './rendering/gl/OpenGLRenderer';
@@ -13,13 +15,26 @@ import ShaderProgram, {Shader} from './rendering/gl/ShaderProgram';
 const controls = {
   tesselations: 5,
   'Load Scene': loadScene, // A function pointer, essentially
+  lambertColor: [220, 0, 0],
+  noiseScale: 2.0,
+  noiseIntensity: 0.5,
+  waveAmplitude: 0.2,
+  waveFrequency: 1.0,
+  animate: true,
+  useCustomShader: true
 };
 
+let cube: Cube;
 let icosphere: Icosphere;
 let square: Square;
 let prevTesselations: number = 5;
+let startTime: number = Date.now();
 
 function loadScene() {
+
+  cube = new Cube(vec3.fromValues(0, 0, 0));
+  cube.create();
+
   icosphere = new Icosphere(vec3.fromValues(0, 0, 0), 1, controls.tesselations);
   icosphere.create();
   square = new Square(vec3.fromValues(0, 0, 0));
@@ -36,8 +51,22 @@ function main() {
   document.body.appendChild(stats.domElement);
 
   // Add controls to the gui
+
   const gui = new DAT.GUI();
   gui.add(controls, 'tesselations', 0, 8).step(1);
+  gui.addColor(controls, 'lambertColor').name('Lambert Color');
+  gui.add(controls, 'useCustomShader').name('Use Custom Shader');
+  gui.add(controls, 'animate').name('Animate');
+  const noiseFolder = gui.addFolder('3D Noise Settings');
+  noiseFolder.add(controls, 'noiseScale', 0.5, 10.0).name('Noise Scale');
+  noiseFolder.add(controls, 'noiseIntensity', 0, 1).name('Noise Intensity');
+
+  noiseFolder.open();
+  const waveFolder = gui.addFolder('Vertex Animation');
+  waveFolder.add(controls, 'waveAmplitude', 0, 0.5).step(0.01).name('Wave Amplitude');
+  waveFolder.add(controls, 'waveFrequency', 0, 5).step(0.1).name('Wave Speed');
+  waveFolder.open();
+
   gui.add(controls, 'Load Scene');
 
   // get canvas and webgl context
@@ -64,6 +93,11 @@ function main() {
     new Shader(gl.FRAGMENT_SHADER, require('./shaders/lambert-frag.glsl')),
   ]);
 
+  const customShader = new ShaderProgram([
+    new Shader(gl.VERTEX_SHADER, require('./shaders/new-vert.glsl')),
+    new Shader(gl.FRAGMENT_SHADER, require('./shaders/new-frag.glsl')),
+  ]);
+
   // This function will be called every frame
   function tick() {
     camera.update();
@@ -76,12 +110,41 @@ function main() {
       icosphere = new Icosphere(vec3.fromValues(0, 0, 0), 1, prevTesselations);
       icosphere.create();
     }
-    renderer.render(camera, lambert, [
-      icosphere,
-      // square,
-    ]);
-    stats.end();
 
+
+    const color = vec4.fromValues(
+      controls.lambertColor[0] / 255.0,
+      controls.lambertColor[1] / 255.0,
+      controls.lambertColor[2] / 255.0,
+      1.0
+    );
+
+    const activeShader = controls.useCustomShader ? customShader : lambert;
+
+    if (controls.useCustomShader) {
+      const currentTime = (Date.now() - startTime) * 0.001; 
+      const waveTime = controls.animate ? currentTime : 0;
+      const noiseTime = controls.animate ? currentTime : 0;
+      
+ 
+   
+      customShader.setTime(waveTime);
+      customShader.setWaveAmplitude(controls.waveAmplitude);
+      customShader.setWaveFrequency(controls.waveFrequency);
+      
+      customShader.setNoiseTime(noiseTime); 
+      customShader.setNoiseScale(controls.noiseScale);
+      customShader.setNoiseIntensity(controls.noiseIntensity);
+    }
+
+    renderer.render(camera, activeShader, [
+      cube
+      // icosphere,
+      // square,
+    ], color);
+
+    stats.end();
+   
     // Tell the browser to call `tick` again whenever it renders a new frame
     requestAnimationFrame(tick);
   }
