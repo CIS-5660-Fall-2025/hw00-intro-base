@@ -29,6 +29,13 @@ class ShaderProgram {
   unifModelInvTr: WebGLUniformLocation;
   unifViewProj: WebGLUniformLocation;
   unifColor: WebGLUniformLocation;
+  unifTime: WebGLUniformLocation;
+  unifResolution: WebGLUniformLocation;
+  unifView: WebGLUniformLocation;
+  unifStepSize: WebGLUniformLocation;
+  unifInitialNoiseScale: WebGLUniformLocation;
+  unifNoisePersistence: WebGLUniformLocation;
+  unifNoiseLacunarity: WebGLUniformLocation;
 
   constructor(shaders: Array<Shader>) {
     this.prog = gl.createProgram();
@@ -47,7 +54,14 @@ class ShaderProgram {
     this.unifModel      = gl.getUniformLocation(this.prog, "u_Model");
     this.unifModelInvTr = gl.getUniformLocation(this.prog, "u_ModelInvTr");
     this.unifViewProj   = gl.getUniformLocation(this.prog, "u_ViewProj");
+    this.unifView       = gl.getUniformLocation(this.prog, "u_View");
     this.unifColor      = gl.getUniformLocation(this.prog, "u_Color");
+    this.unifTime       = gl.getUniformLocation(this.prog, "u_Time");
+    this.unifResolution = gl.getUniformLocation(this.prog, "u_Resolution");
+    this.unifStepSize   = gl.getUniformLocation(this.prog, "u_StepSize");
+    this.unifInitialNoiseScale = gl.getUniformLocation(this.prog, "u_InitialNoiseScale");
+    this.unifNoisePersistence = gl.getUniformLocation(this.prog, "u_NoisePersistence");
+    this.unifNoiseLacunarity = gl.getUniformLocation(this.prog, "u_NoiseLacunarity");
   }
 
   use() {
@@ -78,11 +92,60 @@ class ShaderProgram {
     }
   }
 
+  setViewMatrix(view: mat4) {
+      this.use();
+      if (this.unifView !== -1) {
+          gl.uniformMatrix4fv(this.unifView, false, view);
+      }
+  }
+
   setGeometryColor(color: vec4) {
     this.use();
     if (this.unifColor !== -1) {
       gl.uniform4fv(this.unifColor, color);
     }
+  }
+
+  setTime(time: number) {
+      this.use();
+      if(this.unifTime !== -1) {
+          gl.uniform1f(this.unifTime, time);
+      }
+  }
+
+  setResolution(x: number, y: number) {
+      this.use();
+      if(this.unifResolution !== -1) {
+          gl.uniform2f(this.unifResolution, x, y);
+      }
+  }
+
+  setStepSize(stepSize: number) {
+      this.use();
+      if(this.unifStepSize !== -1) {
+          gl.uniform1f(this.unifStepSize, stepSize);
+      }
+  }
+
+  setInitialNoiseScale(scale: number) {
+      this.use();
+      if(this.unifInitialNoiseScale !== -1) {
+          gl.uniform1f(this.unifInitialNoiseScale, scale);
+      }
+  }
+
+  setNoisePersistence(persistence: number) {
+      this.use();
+      if(this.unifNoisePersistence !== -1) {
+          gl.uniform1f(this.unifNoisePersistence, persistence);
+      }
+  }
+
+  setNoiseLacunarity(lacunarity: number) {
+      this.use();
+      if(this.unifNoiseLacunarity !== -1) {
+          gl.uniform1f(this.unifNoiseLacunarity, lacunarity);
+      }
   }
 
   draw(d: Drawable) {
