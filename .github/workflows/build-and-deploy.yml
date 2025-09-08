@@ -2,7 +2,7 @@ name: Build and Deploy
 on:
   push:
     branches:
-      - master
+      - master  
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -15,8 +15,8 @@ jobs:
       - uses: actions/setup-node@v2-beta
         with:
           node-version: "15.x"
-
-      - uses: actions/cache@v2
+ 
+      - uses: actions/cache@v3
         with:
           # npm cache files are stored in `~/.npm` on Linux/macOS
           path: ~/.npm
@@ -25,8 +25,8 @@ jobs:
       - name: Install and Build 🔧
         run: |
           npm ci
-          export NODE_ENV=production
-          npm run-script build
+          export NODE_ENV=production 
+          npm run-script build 
           touch dist/.nojekyll
       - name: Deploy 🚀
         uses: JamesIves/github-pages-deploy-action@3.6.2
