@@ -3,27 +3,35 @@ const Stats = require('stats-js');
 import * as DAT from 'dat.gui';
 import Icosphere from './geometry/Icosphere';
 import Square from './geometry/Square';
+import Cube from './geometry/Cube';
 import OpenGLRenderer from './rendering/gl/OpenGLRenderer';
 import Camera from './Camera';
 import {setGL} from './globals';
 import ShaderProgram, {Shader} from './rendering/gl/ShaderProgram';
+import WoodShader from './rendering/gl/WoodShader';
 
-// Define an object with application parameters and button callbacks
-// This will be referred to by dat.GUI's functions that add GUI elements.
-const controls = {
-  tesselations: 5,
-  'Load Scene': loadScene, // A function pointer, essentially
+import { controls } from './controls';
+
+controls['Randomize Wood'] = () => {
+  currentWoodSeed = Math.random() * 1000.0;
 };
+
+controls['Load Scene'] = loadScene;
 
 let icosphere: Icosphere;
 let square: Square;
+let cube: Cube;
 let prevTesselations: number = 5;
+let currentWoodSeed: number = Math.random() * 1000.0;
+let time: number = 0;
 
 function loadScene() {
   icosphere = new Icosphere(vec3.fromValues(0, 0, 0), 1, controls.tesselations);
   icosphere.create();
   square = new Square(vec3.fromValues(0, 0, 0));
   square.create();
+  cube = new Cube(vec3.fromValues(2, 0, 0));  // Position the cube 2 units to the right
+  cube.create();
 }
 
 function main() {
@@ -39,6 +47,15 @@ function main() {
   const gui = new DAT.GUI();
   gui.add(controls, 'tesselations', 0, 8).step(1);
   gui.add(controls, 'Load Scene');
+  
+  const colorFolder = gui.addFolder('Color');
+  colorFolder.add(controls.color, 0, 0, 1).name('Red').step(0.01);
+  colorFolder.add(controls.color, 1, 0, 1).name('Green').step(0.01);
+  colorFolder.add(controls.color, 2, 0, 1).name('Blue').step(0.01);
+  colorFolder.open();
+  
+  gui.add(controls, 'Randomize Wood').name('RANDOMIZE WOOD');
+
 
   // get canvas and webgl context
   const canvas = <HTMLCanvasElement> document.getElementById('canvas');
@@ -53,7 +70,7 @@ function main() {
   // Initial call to load scene
   loadScene();
 
-  const camera = new Camera(vec3.fromValues(0, 0, 5), vec3.fromValues(0, 0, 0));
+  const camera = new Camera(vec3.fromValues(3, 2, 4), vec3.fromValues(0, 0, 0));
 
   const renderer = new OpenGLRenderer(canvas);
   renderer.setClearColor(0.2, 0.2, 0.2, 1);
@@ -64,10 +81,15 @@ function main() {
     new Shader(gl.FRAGMENT_SHADER, require('./shaders/lambert-frag.glsl')),
   ]);
 
-  // This function will be called every frame
+  const woodShader = new WoodShader([
+    new Shader(gl.VERTEX_SHADER, require('./shaders/wood-vert.glsl')),
+    new Shader(gl.FRAGMENT_SHADER, require('./shaders/wood-frag.glsl')),
+  ]);
+
   function tick() {
     camera.update();
     stats.begin();
+    time += 0.016;
     gl.viewport(0, 0, window.innerWidth, window.innerHeight);
     renderer.clear();
     if(controls.tesselations != prevTesselations)
@@ -76,9 +98,11 @@ function main() {
       icosphere = new Icosphere(vec3.fromValues(0, 0, 0), 1, prevTesselations);
       icosphere.create();
     }
-    renderer.render(camera, lambert, [
-      icosphere,
-      // square,
+
+    (woodShader as WoodShader).setSeed(currentWoodSeed);
+    (woodShader as WoodShader).setTime(time);
+    renderer.render(camera, woodShader, [
+      cube,
     ]);
     stats.end();
 
@@ -101,3 +125,4 @@ function main() {
 }
 
 main();
+

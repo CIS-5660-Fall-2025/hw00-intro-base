@@ -1,5 +1,6 @@
 import {mat4, vec4} from 'gl-matrix';
 import Drawable from './Drawable';
+import {controls} from '../../controls';
 import Camera from '../../Camera';
 import {gl} from '../../globals';
 import ShaderProgram from './ShaderProgram';
@@ -25,7 +26,7 @@ class OpenGLRenderer {
   render(camera: Camera, prog: ShaderProgram, drawables: Array<Drawable>) {
     let model = mat4.create();
     let viewProj = mat4.create();
-    let color = vec4.fromValues(1, 0, 0, 1);
+    let color = vec4.fromValues(controls.color[0], controls.color[1], controls.color[2], 1);
 
     mat4.identity(model);
     mat4.multiply(viewProj, camera.projectionMatrix, camera.viewMatrix);

@@ -29,6 +29,8 @@ class ShaderProgram {
   unifModelInvTr: WebGLUniformLocation;
   unifViewProj: WebGLUniformLocation;
   unifColor: WebGLUniformLocation;
+  unifSeed: WebGLUniformLocation;
+  unifTime: WebGLUniformLocation;
 
   constructor(shaders: Array<Shader>) {
     this.prog = gl.createProgram();
@@ -48,6 +50,8 @@ class ShaderProgram {
     this.unifModelInvTr = gl.getUniformLocation(this.prog, "u_ModelInvTr");
     this.unifViewProj   = gl.getUniformLocation(this.prog, "u_ViewProj");
     this.unifColor      = gl.getUniformLocation(this.prog, "u_Color");
+    this.unifSeed       = gl.getUniformLocation(this.prog, "u_Seed");
+    this.unifTime       = gl.getUniformLocation(this.prog, "u_Time");
   }
 
   use() {
@@ -58,7 +62,7 @@ class ShaderProgram {
   }
 
   setModelMatrix(model: mat4) {
-    this.use();
+    this.use(); 
     if (this.unifModel !== -1) {
       gl.uniformMatrix4fv(this.unifModel, false, model);
     }
@@ -70,7 +74,7 @@ class ShaderProgram {
       gl.uniformMatrix4fv(this.unifModelInvTr, false, modelinvtr);
     }
   }
-
+ 
   setViewProjMatrix(vp: mat4) {
     this.use();
     if (this.unifViewProj !== -1) {
@@ -82,6 +86,20 @@ class ShaderProgram {
     this.use();
     if (this.unifColor !== -1) {
       gl.uniform4fv(this.unifColor, color);
+    }
+  }
+
+  setSeed(seed: number) {
+    this.use();
+    if (this.unifSeed !== -1) {
+      gl.uniform1f(this.unifSeed, seed);
+    }
+  }
+
+  setTime(time: number) {
+    this.use();
+    if (this.unifTime !== -1) {
+      gl.uniform1f(this.unifTime, time);
     }
   }
 
