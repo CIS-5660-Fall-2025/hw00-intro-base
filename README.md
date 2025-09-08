@@ -7,6 +7,9 @@
 - Built a custom cube that generates seperate vertices for each plank with appropriate inner faces and gaps.
 - Link here: https://yashsamtani.github.io/hw00-intro-base-ys/
 
+- <img width="520" height="568" alt="image" src="https://github.com/user-attachments/assets/d92adea1-3042-4664-94ff-9d4ce3332c8b" />
+
+
 <p align="center">
   <img width="360" height="360" src="https://user-images.githubusercontent.com/1758825/132532354-e3a45402-e484-499e-bfa7-2d73b9f2c946.png">
 </p>
