@@ -23,6 +23,7 @@ let square: Square;
 let cube: Cube;
 let prevTesselations: number = 5;
 let currentWoodSeed: number = Math.random() * 1000.0;
+let time: number = 0;
 
 function loadScene() {
   icosphere = new Icosphere(vec3.fromValues(0, 0, 0), 1, controls.tesselations);
@@ -69,7 +70,7 @@ function main() {
   // Initial call to load scene
   loadScene();
 
-  const camera = new Camera(vec3.fromValues(0, 0, 5), vec3.fromValues(0, 0, 0));
+  const camera = new Camera(vec3.fromValues(3, 2, 4), vec3.fromValues(0, 0, 0));
 
   const renderer = new OpenGLRenderer(canvas);
   renderer.setClearColor(0.2, 0.2, 0.2, 1);
@@ -85,10 +86,10 @@ function main() {
     new Shader(gl.FRAGMENT_SHADER, require('./shaders/wood-frag.glsl')),
   ]);
 
-  // This function will be called every frame
   function tick() {
     camera.update();
     stats.begin();
+    time += 0.016;
     gl.viewport(0, 0, window.innerWidth, window.innerHeight);
     renderer.clear();
     if(controls.tesselations != prevTesselations)
@@ -97,11 +98,9 @@ function main() {
       icosphere = new Icosphere(vec3.fromValues(0, 0, 0), 1, prevTesselations);
       icosphere.create();
     }
-    renderer.render(camera, lambert, [
-      icosphere,
-    ]);
 
     (woodShader as WoodShader).setSeed(currentWoodSeed);
+    (woodShader as WoodShader).setTime(time);
     renderer.render(camera, woodShader, [
       cube,
     ]);
