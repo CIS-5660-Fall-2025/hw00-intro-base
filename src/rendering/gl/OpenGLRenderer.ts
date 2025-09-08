@@ -17,6 +17,7 @@ class OpenGLRenderer {
     this.canvas.width = width;
     this.canvas.height = height;
   }
+  
 
   clear() {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
