@@ -8,8 +8,13 @@ import OpenGLRenderer from './rendering/gl/OpenGLRenderer';
 import Camera from './Camera';
 import {setGL} from './globals';
 import ShaderProgram, {Shader} from './rendering/gl/ShaderProgram';
+import WoodShader from './rendering/gl/WoodShader';
 
 import { controls } from './controls';
+
+controls['Randomize Wood'] = () => {
+  currentWoodSeed = Math.random() * 1000.0;
+};
 
 controls['Load Scene'] = loadScene;
 
@@ -17,6 +22,7 @@ let icosphere: Icosphere;
 let square: Square;
 let cube: Cube;
 let prevTesselations: number = 5;
+let currentWoodSeed: number = Math.random() * 1000.0;
 
 function loadScene() {
   icosphere = new Icosphere(vec3.fromValues(0, 0, 0), 1, controls.tesselations);
@@ -46,6 +52,9 @@ function main() {
   colorFolder.add(controls.color, 1, 0, 1).name('Green').step(0.01);
   colorFolder.add(controls.color, 2, 0, 1).name('Blue').step(0.01);
   colorFolder.open();
+  
+  gui.add(controls, 'Randomize Wood').name('RANDOMIZE WOOD');
+
 
   // get canvas and webgl context
   const canvas = <HTMLCanvasElement> document.getElementById('canvas');
@@ -71,6 +80,11 @@ function main() {
     new Shader(gl.FRAGMENT_SHADER, require('./shaders/lambert-frag.glsl')),
   ]);
 
+  const woodShader = new WoodShader([
+    new Shader(gl.VERTEX_SHADER, require('./shaders/wood-vert.glsl')),
+    new Shader(gl.FRAGMENT_SHADER, require('./shaders/wood-frag.glsl')),
+  ]);
+
   // This function will be called every frame
   function tick() {
     camera.update();
@@ -85,7 +99,10 @@ function main() {
     }
     renderer.render(camera, lambert, [
       icosphere,
-      // square,
+    ]);
+
+    (woodShader as WoodShader).setSeed(currentWoodSeed);
+    renderer.render(camera, woodShader, [
       cube,
     ]);
     stats.end();
