@@ -2,6 +2,7 @@
 
 ## High-Level Project Details
 - Implemented (somewhat) realistic wood grain using a few layers of Perlin noise and FBM to create natural-looking plank patterns.
+- Allowed for seeding so users can repeat procedural generation.
 - Created a smooth animation using trig functions wooden planks move up and down together in a wave pattern.
 - Built a custom cube that generates seperate vertices for each plank with appropriate inner faces and gaps.
 - Link here: https://yashsamtani.github.io/hw00-intro-base-ys/
