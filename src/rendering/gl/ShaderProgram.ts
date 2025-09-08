@@ -62,7 +62,7 @@ class ShaderProgram {
   }
 
   setModelMatrix(model: mat4) {
-    this.use();
+    this.use(); 
     if (this.unifModel !== -1) {
       gl.uniformMatrix4fv(this.unifModel, false, model);
     }
