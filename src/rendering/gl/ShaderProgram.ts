@@ -74,7 +74,7 @@ class ShaderProgram {
       gl.uniformMatrix4fv(this.unifModelInvTr, false, modelinvtr);
     }
   }
-
+ 
   setViewProjMatrix(vp: mat4) {
     this.use();
     if (this.unifViewProj !== -1) {

@@ -1,5 +1,11 @@
 # HW 0: Intro to Javascript and WebGL
 
+## High-Level Project Details
+- Implemented (somewhat) realistic wood grain using a few layers of Perlin noise and FBM to create natural-looking plank patterns.
+- Created a smooth animation using trig functions wooden planks move up and down together in a wave pattern.
+- Built a custom cube that generates seperate vertices for each plank with appropriate inner faces and gaps.
+- Link here: https://yashsamtani.github.io/hw00-intro-base-ys/
+
 <p align="center">
   <img width="360" height="360" src="https://user-images.githubusercontent.com/1758825/132532354-e3a45402-e484-499e-bfa7-2d73b9f2c946.png">
 </p>
@@ -52,7 +58,7 @@ Once your built code is pushed to `gh-pages`, Github can automatically publish a
   2. Scroll down to the Pages tab of the Settings (in the table on the left) and choose which branch to make the source for the deployed project. This should be the `gh-pages` branch which is automatically created after the first successful build of the `master` branch.
 
   3. Done! Now, any new commits on the `master` branch will be built and pushed to `gh-pages`. The project should be visible at http://username.github.io/repo-name.
- 
+ 
 
 To check if everything is on the right track:
 
