@@ -5,4 +5,4 @@
 </p>
 <p align="center">(Preview)</p>
 
-Live Demo: [Demo](https://rev3nus.github.io/CIS-5600-hw00/)
+Live Demo: [Demo](https://rev3nus.github.io/CIS-5660-hw00/)
