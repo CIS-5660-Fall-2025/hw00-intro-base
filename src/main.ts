@@ -1,8 +1,9 @@
-import {vec3} from 'gl-matrix';
+import {mat4, vec3, vec4} from 'gl-matrix';
 const Stats = require('stats-js');
 import * as DAT from 'dat.gui';
 import Icosphere from './geometry/Icosphere';
 import Square from './geometry/Square';
+import Cube from './geometry/Cube';
 import OpenGLRenderer from './rendering/gl/OpenGLRenderer';
 import Camera from './Camera';
 import {setGL} from './globals';
@@ -13,17 +14,26 @@ import ShaderProgram, {Shader} from './rendering/gl/ShaderProgram';
 const controls = {
   tesselations: 5,
   'Load Scene': loadScene, // A function pointer, essentially
+  colorpicker:  [0, 210, 255],
+  cubeSubdivisions: 16, 
+  waveFrequency: 2.0,
+  warpAmount: 0.3,
+  dispAmount: 0.15,
 };
 
 let icosphere: Icosphere;
 let square: Square;
+let cube: Cube;
 let prevTesselations: number = 5;
+let prevCubeSubdivisions: number = 16;
 
 function loadScene() {
   icosphere = new Icosphere(vec3.fromValues(0, 0, 0), 1, controls.tesselations);
   icosphere.create();
   square = new Square(vec3.fromValues(0, 0, 0));
   square.create();
+  cube = new Cube(vec3.fromValues(0, 0, 0), controls.cubeSubdivisions);
+  cube.create();
 }
 
 function main() {
@@ -37,8 +47,15 @@ function main() {
 
   // Add controls to the gui
   const gui = new DAT.GUI();
+  gui.domElement.style.transform = 'scale(1.7)';
+  gui.domElement.style.transformOrigin = 'top right';
   gui.add(controls, 'tesselations', 0, 8).step(1);
   gui.add(controls, 'Load Scene');
+  gui.addColor(controls, 'colorpicker');
+  gui.add(controls, 'cubeSubdivisions', 1, 64).step(1);
+  gui.add(controls, 'waveFrequency', 0.5, 20);
+  gui.add(controls, 'warpAmount', 0, 1);
+  gui.add(controls, 'dispAmount', 0, 0.5);
 
   // get canvas and webgl context
   const canvas = <HTMLCanvasElement> document.getElementById('canvas');
@@ -64,8 +81,20 @@ function main() {
     new Shader(gl.FRAGMENT_SHADER, require('./shaders/lambert-frag.glsl')),
   ]);
 
+  // Model matrix, rebuilt every frame so the cube tumbles slowly about two
+  // axes.
+  const model = mat4.create();
+
   // This function will be called every frame
-  function tick() {
+  function tick(timeMs: number) {
+    const time = timeMs / 1000.0;
+    mat4.identity(model);
+    mat4.rotateY(model, model, time * 0.15);
+    mat4.rotateX(model, model, time * 0.1);
+    lambert.setTime(time);
+    lambert.setWaveFreq(controls.waveFrequency);
+    lambert.setWarpAmount(controls.warpAmount);
+    lambert.setDispAmount(controls.dispAmount);
     camera.update();
     stats.begin();
     gl.viewport(0, 0, window.innerWidth, window.innerHeight);
@@ -76,9 +105,23 @@ function main() {
       icosphere = new Icosphere(vec3.fromValues(0, 0, 0), 1, prevTesselations);
       icosphere.create();
     }
-    renderer.render(camera, lambert, [
-      icosphere,
+    if(controls.cubeSubdivisions != prevCubeSubdivisions)
+    {
+      prevCubeSubdivisions = controls.cubeSubdivisions;
+      cube = new Cube(vec3.fromValues(0, 0, 0), prevCubeSubdivisions);
+      cube.create();
+    }
+    
+    const color = vec4.fromValues(
+      controls.colorpicker[0] / 255.0,
+      controls.colorpicker[1] / 255.0,
+      controls.colorpicker[2] / 255.0,
+      1.0,
+    );
+    renderer.render(camera, lambert, model, color, [
+      // icosphere,
       // square,
+      cube,
     ]);
     stats.end();
 
@@ -97,7 +140,7 @@ function main() {
   camera.updateProjectionMatrix();
 
   // Start the render loop
-  tick();
+  requestAnimationFrame(tick);
 }
 
 main();

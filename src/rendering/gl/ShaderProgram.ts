@@ -29,6 +29,10 @@ class ShaderProgram {
   unifModelInvTr: WebGLUniformLocation;
   unifViewProj: WebGLUniformLocation;
   unifColor: WebGLUniformLocation;
+  unifTime: WebGLUniformLocation;
+  unifWaveFreq: WebGLUniformLocation;
+  unifWarpAmount: WebGLUniformLocation;
+  unifDispAmount: WebGLUniformLocation;
 
   constructor(shaders: Array<Shader>) {
     this.prog = gl.createProgram();
@@ -48,6 +52,10 @@ class ShaderProgram {
     this.unifModelInvTr = gl.getUniformLocation(this.prog, "u_ModelInvTr");
     this.unifViewProj   = gl.getUniformLocation(this.prog, "u_ViewProj");
     this.unifColor      = gl.getUniformLocation(this.prog, "u_Color");
+    this.unifTime       = gl.getUniformLocation(this.prog, "u_Time");
+    this.unifWaveFreq       = gl.getUniformLocation(this.prog, "u_WaveFreq");
+    this.unifWarpAmount = gl.getUniformLocation(this.prog, "u_WarpAmount");
+    this.unifDispAmount = gl.getUniformLocation(this.prog, "u_DispAmount");
   }
 
   use() {
@@ -82,6 +90,34 @@ class ShaderProgram {
     this.use();
     if (this.unifColor !== -1) {
       gl.uniform4fv(this.unifColor, color);
+    }
+  }
+  
+  setTime(time: number) {
+    this.use();
+    if (this.unifTime !== -1) {
+      gl.uniform1f(this.unifTime, time);
+    }
+  }
+
+  setWaveFreq(freq: number) {
+    this.use();
+    if (this.unifWaveFreq !== -1) {
+      gl.uniform1f(this.unifWaveFreq, freq);
+    }
+  }
+
+  setWarpAmount(warp: number) {
+    this.use();
+    if (this.unifWarpAmount !== -1) {
+      gl.uniform1f(this.unifWarpAmount, warp);
+    }
+  }
+
+  setDispAmount(disp: number) {
+    this.use();
+    if (this.unifDispAmount !== -1) {
+      gl.uniform1f(this.unifDispAmount, disp);
     }
   }
 
